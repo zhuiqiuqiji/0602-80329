@@ -231,6 +231,10 @@ const props = defineProps({
   feedbackType: {
     type: String,
     default: 'good'
+  },
+  isMusicMuted: {
+    type: Boolean,
+    default: false
   }
 })
 
@@ -244,7 +248,7 @@ defineEmits([
   'toggle-music'
 ])
 
-const isMusicOn = ref(true)
+const isMusicOn = computed(() => !props.isMusicMuted)
 const maxCombo = ref(0)
 
 watch(() => props.combo, (newVal) => {

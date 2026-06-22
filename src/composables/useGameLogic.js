@@ -202,15 +202,15 @@ export function useGameLogic() {
 
       let points = Math.round(config.points * timing.multiplier)
       
-      if (combo.value >= 5) {
-        points = Math.round(points * 1.1)
-      }
-      if (combo.value >= 10) {
-        points = Math.round(points * 1.2)
-      }
+      let comboMultiplier = 1.0
       if (combo.value >= 20) {
-        points = Math.round(points * 1.3)
+        comboMultiplier = 1.3
+      } else if (combo.value >= 10) {
+        comboMultiplier = 1.2
+      } else if (combo.value >= 5) {
+        comboMultiplier = 1.1
       }
+      points = Math.round(points * comboMultiplier)
 
       if (routineMatch) {
         points = Math.round(points * 1.5)

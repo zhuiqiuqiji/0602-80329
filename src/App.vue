@@ -18,6 +18,7 @@
       :showFeedback="showFeedback"
       :feedbackText="feedbackText"
       :feedbackType="feedbackType"
+      :isMusicMuted="isMuted"
       @start-game="startGame"
       @pause-game="pauseGame"
       @resume-game="resumeGame"
@@ -62,6 +63,7 @@ const {
 } = useGameLogic()
 
 const {
+  isMuted,
   startMusic,
   stopMusic,
   toggleMusic: toggleMusicFn
@@ -70,6 +72,7 @@ const {
 const GAME_DURATION = 60000
 let gameTimerId = null
 let remainingTime = GAME_DURATION
+let gameStartTime = 0
 let pauseStartTime = 0
 
 const handleBeat = () => {
@@ -82,6 +85,7 @@ const handleBeat = () => {
 const startGame = () => {
   gameState.value = 'playing'
   remainingTime = GAME_DURATION
+  gameStartTime = Date.now()
   resetGame()
   startMusic()
   startGameLoop(handleBeat)
@@ -97,6 +101,8 @@ const pauseGame = () => {
   gameState.value = 'paused'
   pauseGameLoop()
   pauseStartTime = Date.now()
+  const elapsedTime = pauseStartTime - gameStartTime
+  remainingTime = GAME_DURATION - elapsedTime
   if (gameTimerId) {
     clearTimeout(gameTimerId)
     gameTimerId = null
@@ -106,8 +112,7 @@ const pauseGame = () => {
 const resumeGame = () => {
   gameState.value = 'playing'
   resumeGameLoop()
-  const pausedDuration = Date.now() - pauseStartTime
-  remainingTime = remainingTime - pausedDuration
+  gameStartTime = Date.now()
   
   gameTimerId = setTimeout(() => {
     gameState.value = 'ended'
